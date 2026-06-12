@@ -8,6 +8,7 @@ import java.util.Scanner;
 public class EchoServer {
 
     private final int port;
+
     private EchoServer(int port) {
         this.port = port;
     }
@@ -30,10 +31,19 @@ public class EchoServer {
     private void handle(Socket socket) throws IOException {
         var input = socket.getInputStream();
         InputStreamReader isr = new InputStreamReader(input, "UTF-8");
+
         try (Scanner sc = new Scanner(isr)) {
             while (true) {
                 String message = sc.nextLine().strip();
+
+                String reversed =
+                        new StringBuilder(message)
+                                .reverse()
+                                .toString();
+
                 System.out.printf("Got: %s%n", message);
+                System.out.printf("Reversed: %s%n", reversed);
+
                 if ("bye".equalsIgnoreCase(message)) {
                     System.out.println("Bye Bye");
                     return;

@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.NoSuchElementException;
@@ -29,11 +30,18 @@ public class EchoServer {
     }
 
     private void handle(Socket socket) throws IOException {
+
         var input = socket.getInputStream();
+        var output = socket.getOutputStream();
+
         InputStreamReader isr = new InputStreamReader(input, "UTF-8");
 
-        try (Scanner sc = new Scanner(isr)) {
+        PrintWriter writer = new PrintWriter(output);
+
+        try (Scanner sc = new Scanner(isr); writer) {
+
             while (true) {
+
                 String message = sc.nextLine().strip();
 
                 String reversed =
@@ -42,13 +50,16 @@ public class EchoServer {
                                 .toString();
 
                 System.out.printf("Got: %s%n", message);
-                System.out.printf("Reversed: %s%n", reversed);
+
+                writer.println(reversed);
+                writer.flush();
 
                 if ("bye".equalsIgnoreCase(message)) {
                     System.out.println("Bye Bye");
                     return;
                 }
             }
+
         } catch (NoSuchElementException ex) {
             System.out.println("Client dropped connection");
         }

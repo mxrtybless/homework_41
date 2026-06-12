@@ -49,7 +49,10 @@ public class EchoClient {
 
                     String response = serverScanner.nextLine();
 
-                    System.out.println(response);
+                    System.out.printf(
+                            "Server replied: %s%n",
+                            response
+                    );
 
                     if ("bye".equalsIgnoreCase(message)) {
                         return;

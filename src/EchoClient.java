@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.NoSuchElementException;
@@ -20,24 +21,42 @@ public class EchoClient {
     }
 
     public void run() {
-        System.out.printf("Напиши bye, чтобы выйти%n%n%n");
-        try (Socket socket = new Socket(host, port)) {
-            Scanner sc = new Scanner(System.in, "UTF-8");
-            var output = socket.getOutputStream();
-            var writer = new PrintWriter(output);
 
-            try (sc; writer) {
+        System.out.printf("Напиши bye, чтобы выйти%n%n%n");
+
+        try (Socket socket = new Socket(host, port)) {
+
+            Scanner keyboardScanner = new Scanner(System.in, "UTF-8");
+
+            var output = socket.getOutputStream();
+            var input = socket.getInputStream();
+
+            PrintWriter writer = new PrintWriter(output);
+
+            Scanner serverScanner =
+                    new Scanner(
+                            new InputStreamReader(input, "UTF-8")
+                    );
+
+            try (keyboardScanner; writer; serverScanner) {
+
                 while (true) {
-                    String message = sc.nextLine();
-                    writer.write(message);
-                    writer.write(System.lineSeparator());
+
+                    String message = keyboardScanner.nextLine();
+
+                    writer.println(message);
                     writer.flush();
+
+                    String response = serverScanner.nextLine();
+
+                    System.out.println(response);
 
                     if ("bye".equalsIgnoreCase(message)) {
                         return;
                     }
                 }
             }
+
         } catch (NoSuchElementException ex) {
             System.out.printf("Connection dropped!%n");
         } catch (IOException e) {
